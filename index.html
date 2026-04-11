@@ -36,39 +36,40 @@
             background-color: var(--bg-color);
             color: var(--text-main);
             line-height: 1.5;
-            padding: 2rem;
-            min-height: 100vh;
+            padding: 1rem 2rem;
+            height: 100vh; /* Lock body to exact screen height */
+            overflow: hidden; /* Prevent full-page scroll, let panels scroll */
             display: flex;
             flex-direction: column;
         }
 
         header {
-            max-width: 1200px;
-            margin: 0 auto 1.5rem auto;
-            text-align: center;
             width: 100%;
+            text-align: center;
+            margin-bottom: 1rem;
+            flex-shrink: 0;
         }
 
         h1 {
-            font-size: 2rem;
+            font-size: 1.75rem;
             font-weight: 700;
             letter-spacing: -0.025em;
             color: var(--text-main);
         }
 
         .info-box {
-            max-width: 1200px;
-            margin: 0 auto 2rem auto;
+            width: 100%;
+            margin: 0 auto 1rem auto;
             background-color: var(--info-bg);
             color: var(--info-text);
             border: 1px solid var(--info-border);
-            padding: 1rem 1.25rem;
+            padding: 0.75rem 1.25rem;
             border-radius: 8px;
             font-size: 0.9rem;
             display: flex;
             gap: 0.75rem;
             align-items: flex-start;
-            width: 100%;
+            flex-shrink: 0;
         }
 
         .info-box svg {
@@ -77,18 +78,21 @@
         }
 
         .app-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
             width: 100%;
+            display: flex; /* Changed to flex for resizability */
+            flex-direction: row;
+            gap: 1.5rem;
             flex-grow: 1;
+            min-height: 0; /* CRITICAL: Allows flex children to shrink/scroll */
         }
 
         @media (max-width: 768px) {
             .app-container {
-                grid-template-columns: 1fr;
+                flex-direction: column;
+            }
+            .panel:first-child {
+                width: 100% !important;
+                resize: none !important;
             }
         }
 
@@ -101,6 +105,23 @@
             display: flex;
             flex-direction: column;
             gap: 1.25rem;
+            height: 100%; /* Fill container height */
+        }
+
+        /* RESIZABLE LEFT PANEL */
+        .panel:first-child {
+            width: 50%;
+            min-width: 300px;
+            max-width: calc(100% - 300px); /* Leave room for right panel */
+            resize: horizontal; /* Enables dragging the right edge */
+            overflow: auto; /* Required for resize to work */
+        }
+
+        /* DYNAMIC RIGHT PANEL */
+        .panel:last-child {
+            flex: 1; /* Takes up all remaining space automatically */
+            min-width: 300px;
+            overflow: hidden;
         }
 
         .panel-header {
@@ -109,6 +130,7 @@
             align-items: center;
             border-bottom: 1px solid var(--border-color);
             padding-bottom: 0.75rem;
+            flex-shrink: 0;
         }
 
         .panel-header h2 {
@@ -122,10 +144,16 @@
             gap: 0.5rem;
         }
 
+        .input-group.grow {
+            flex-grow: 1;
+            min-height: 0; /* Allows textarea to scroll instead of pushing container */
+        }
+
         .metadata-grid {
             display: grid;
             grid-template-columns: 1fr 1fr 80px;
             gap: 1rem;
+            flex-shrink: 0;
         }
 
         label {
@@ -153,14 +181,15 @@
         }
 
         textarea {
-            resize: vertical;
-            min-height: 400px;
+            flex-grow: 1;
+            resize: none; /* Disabled manual resize, the panel handles it now */
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.85rem;
             line-height: 1.6;
             white-space: pre;
             overflow-wrap: normal;
             overflow-x: auto;
+            height: 100%;
         }
 
         button.btn-primary {
@@ -174,7 +203,7 @@
             cursor: pointer;
             transition: background-color 0.2s ease;
             width: 100%;
-            margin-top: auto;
+            flex-shrink: 0;
         }
 
         button.btn-primary:hover {
@@ -209,12 +238,13 @@
 
         footer {
             text-align: center;
-            margin-top: 3rem;
-            padding-top: 1.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
             border-top: 1px solid var(--border-color);
             color: var(--text-muted);
             font-size: 0.875rem;
             width: 100%;
+            flex-shrink: 0;
         }
     </style>
 </head>
@@ -252,9 +282,10 @@
                 </div>
             </div>
 
-            <div class="input-group" style="flex-grow: 1;">
+            <div class="input-group grow">
                 <label for="inputLyrics">Raw Lyrics & Chords</label>
-                <textarea id="inputLyrics" spellcheck="false">[Verse 1]
+                <textarea id="inputLyrics" spellcheck="false">
+[Verse 1]
  
 C      G/B          Am       C/G
 As the deer panteth for the water
@@ -264,57 +295,7 @@ C    G/B           Am     C/G
 You alone are my heart's desire
        F  Dm7  G7      C    G/B
 And I long to worship Thee.
- 
- 
-[Chorus]
- 
-Am  Am/G           F     G/F  C/E
-You alone are my strength my shield
-   Dm   Dm/C         Dm/B   E
-To You alone may my spirit yieldC    G/B           Am     C/G
-You alone are my heart's desire
-       F  Dm7  G7      C    G/B
-And I long to worship Thee
- 
- 
-[Verse 2]
- C      G/B           Am      C/G
-I love you more than gold or silver
-     F       G     C   G/C
-Only You can satisfyC    G/B          Am       C/G
-You alone are the real joy giver
-        F  Dm7 G7   C    G/B
-And the apple of my eye
- 
- 
-[Chorus]
- Am  Am/G           F     G/F  C/E
-You alone are my strength my shield
-   Dm   Dm/C         Dm/B   E
-To You alone may my spirit yieldC    G/B           Am     C/G
-You alone are my heart's desire
-       F  Dm7  G7      C    G/B
-And I long to worship Thee
- 
- 
-[Verse 3]
- C         G/B            Am     C/G
-You're my friend and you are my brother
-     F          G     C   G/C   F/C
-Even though you are a kingC      G/B           Am       C/G
-I love you more than any other
-        F    Dm7  G7 C    G/B
-So much more than anything
- 
- 
-[Chorus]
- Am  Am/G           F     G/F  C/E
-You alone are my strength my shield
-   Dm   Dm/C         Dm/B   E
-To You alone may my spirit yieldC    G/B           Am     C/G
-You alone are my heart's desire
-       F  Dm7  G7      C
-And I long to worship Thee</textarea>
+</textarea>
             </div>
 
             <button class="btn-primary" onclick="convert()">Generate JSON Data</button>
@@ -329,7 +310,7 @@ And I long to worship Thee</textarea>
                 </button>
             </div>
 
-            <div class="input-group" style="flex-grow: 1;">
+            <div class="input-group grow">
                 <textarea id="outputJson" readonly placeholder="Your structured JSON will appear here..."></textarea>
             </div>
         </div>
@@ -368,10 +349,9 @@ And I long to worship Thee</textarea>
 
             const lines = raw.split('\n');
             const blocks = [];
-            let currentType = 1; // Default to verse/bait
+            let currentType = 1; 
             let currentBlock = [];
 
-            // Saves the accumulated block before switching types
             function saveCurrentBlock() {
                 if (currentBlock.length > 0) {
                     blocks.push({ type: currentType, text: currentBlock.join('\n') });
@@ -379,59 +359,50 @@ And I long to worship Thee</textarea>
                 }
             }
 
-           // Core merging logic (REWRITTEN)
-function mergeLines(chordLine, lyricLine) {
-    if (!lyricLine) lyricLine = "";
-    const chords = [];
-    const regex = /\[?[^\s\[\]]+\]?/g; 
-    let match;
-    
-    // Extract chords and their exact positions
-    while ((match = regex.exec(chordLine)) !== null) {
-        let text = match[0].replace(/[\[\]]/g, ''); 
-        chords.push({ text: text, index: match.index });
-    }
-    
-    // SCENARIO A: No lyric line underneath
-    if (lyricLine.trim() === '') {
-        let result = chordLine;
-        // Replace right-to-left so indices don't shift
-        for (let i = chords.length - 1; i >= 0; i--) {
-            let c = chords[i];
-            result = result.substring(0, c.index) + `[${c.text}]` + result.substring(c.index + c.text.length);
-        }
-        return result;
-    }
+            // Updated merge logic to fix standalone chord bug
+            function mergeLines(chordLine, lyricLine) {
+                if (!lyricLine) lyricLine = "";
+                const chords = [];
+                const regex = /\[?[^\s\[\]]+\]?/g; 
+                let match;
+                
+                while ((match = regex.exec(chordLine)) !== null) {
+                    let text = match[0].replace(/[\[\]]/g, ''); 
+                    chords.push({ text: text, index: match.index });
+                }
+                
+                if (lyricLine.trim() === '') {
+                    let result = chordLine;
+                    for (let i = chords.length - 1; i >= 0; i--) {
+                        let c = chords[i];
+                        result = result.substring(0, c.index) + `[${c.text}]` + result.substring(c.index + c.text.length);
+                    }
+                    return result;
+                }
 
-    // SCENARIO B: Lyrics exist
-    // If the lyric line is shorter than the furthest chord, pad it with spaces
-    let lastChord = chords[chords.length - 1];
-    if (lastChord && lastChord.index > lyricLine.length) {
-        lyricLine = lyricLine.padEnd(lastChord.index, ' ');
-    }
+                let lastChord = chords[chords.length - 1];
+                if (lastChord && lastChord.index > lyricLine.length) {
+                    lyricLine = lyricLine.padEnd(lastChord.index, ' ');
+                }
 
-    let result = lyricLine;
-    // Insert brackets right-to-left into the lyric line
-    for (let i = chords.length - 1; i >= 0; i--) {
-        let c = chords[i];
-        result = result.substring(0, c.index) + `[${c.text}]` + result.substring(c.index);
-    }
-    
-    return result.trimEnd(); // Removes trailing whitespaces cleanly
-}
+                let result = lyricLine;
+                for (let i = chords.length - 1; i >= 0; i--) {
+                    let c = chords[i];
+                    result = result.substring(0, c.index) + `[${c.text}]` + result.substring(c.index);
+                }
+                
+                return result.trimEnd();
+            }
 
-// Expanded regex to catch more chord variations safely
-const chordRegex = /^[\sA-G#bmsusdimaugmajadd0-9\/\[\]\(\)\-\+]+$/i;
+            const chordRegex = /^[\sA-G#bmsusdimaugmajadd0-9\/\[\]\(\)\-\+]+$/i;
 
             for (let i = 0; i < lines.length; i++) {
                 let line = lines[i].replace(/\r/g, ''); 
-                
                 if (line.trim() === '') continue;
 
                 let lowerLine = line.toLowerCase().trim();
-                let cleanLine = lowerLine.replace(/[\[\]0-9:]/g, '').trim(); // Strip brackets, numbers, and colons
+                let cleanLine = lowerLine.replace(/[\[\]0-9:]/g, '').trim(); 
                 
-                // Matches the exact TYPE_MAP from your Python preprocessor
                 if (cleanLine.startsWith('intro') || cleanLine.startsWith('awal')) {
                     saveCurrentBlock();
                     currentType = 0;
@@ -451,13 +422,11 @@ const chordRegex = /^[\sA-G#bmsusdimaugmajadd0-9\/\[\]\(\)\-\+]+$/i;
                     saveCurrentBlock();
                     currentType = 5;
                 } else {
-                    // Regular lyrics or chord line
                     if (chordRegex.test(line) && line.trim().length > 0) {
                         let nextLine = lines[i + 1] ? lines[i + 1].replace(/\r/g, '') : "";
                         let lowerNext = nextLine.toLowerCase().trim();
                         let cleanNext = lowerNext.replace(/[\[\]0-9:]/g, '').trim();
                         
-                        // Check if next line is a header
                         if (cleanNext.startsWith('intro') || cleanNext.startsWith('awal') ||
                             cleanNext.startsWith('verse') || cleanNext.startsWith('bait') ||
                             cleanNext.startsWith('chorus') || cleanNext.startsWith('reff') || cleanNext.startsWith('korus') ||
@@ -467,7 +436,7 @@ const chordRegex = /^[\sA-G#bmsusdimaugmajadd0-9\/\[\]\(\)\-\+]+$/i;
                             currentBlock.push(mergeLines(line, ""));
                         } else {
                             currentBlock.push(mergeLines(line, nextLine));
-                            i++; // Skip the merged line
+                            i++; 
                         }
                     } else {
                         currentBlock.push(line);
@@ -489,7 +458,6 @@ const chordRegex = /^[\sA-G#bmsusdimaugmajadd0-9\/\[\]\(\)\-\+]+$/i;
             document.getElementById('outputJson').value = JSON.stringify(output, null, 4);
         }
 
-        // Auto-run on load
         window.onload = function() {
             convert();
         };
