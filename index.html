@@ -379,33 +379,49 @@ And I long to worship Thee</textarea>
                 }
             }
 
-            // Core merging logic
-            function mergeLines(chordLine, lyricLine) {
-                if (!lyricLine) lyricLine = "";
-                const chords = [];
-                const regex = /\[?[^\s\[\]]+\]?/g; 
-                let match;
-                
-                while ((match = regex.exec(chordLine)) !== null) {
-                    let text = match[0].replace(/[\[\]]/g, ''); 
-                    chords.push({ text: text, index: match.index });
-                }
-                
-                chords.reverse();
-                let chars = lyricLine.split('');
-                
-                chords.forEach(c => {
-                    if (c.index >= chars.length) {
-                        const pad = c.index - chars.length;
-                        chars.push(' '.repeat(pad) + `[${c.text}]`);
-                    } else {
-                        chars.splice(c.index, 0, `[${c.text}]`);
-                    }
-                });
-                return chars.join('').trimRight();
-            }
+           // Core merging logic (REWRITTEN)
+function mergeLines(chordLine, lyricLine) {
+    if (!lyricLine) lyricLine = "";
+    const chords = [];
+    const regex = /\[?[^\s\[\]]+\]?/g; 
+    let match;
+    
+    // Extract chords and their exact positions
+    while ((match = regex.exec(chordLine)) !== null) {
+        let text = match[0].replace(/[\[\]]/g, ''); 
+        chords.push({ text: text, index: match.index });
+    }
+    
+    // SCENARIO A: No lyric line underneath
+    if (lyricLine.trim() === '') {
+        let result = chordLine;
+        // Replace right-to-left so indices don't shift
+        for (let i = chords.length - 1; i >= 0; i--) {
+            let c = chords[i];
+            result = result.substring(0, c.index) + `[${c.text}]` + result.substring(c.index + c.text.length);
+        }
+        return result;
+    }
 
-            const chordRegex = /^[\sA-G#bmsusdimaug0-9\/\[\]]+$/i;
+    // SCENARIO B: Lyrics exist
+    // If the lyric line is shorter than the furthest chord, pad it with spaces
+    let lastChord = chords[chords.length - 1];
+    if (lastChord && lastChord.index > lyricLine.length) {
+        lyricLine = lyricLine.padEnd(lastChord.index, ' ');
+    }
+
+    let result = lyricLine;
+    // Insert brackets right-to-left into the lyric line
+    for (let i = chords.length - 1; i >= 0; i--) {
+        let c = chords[i];
+        result = result.substring(0, c.index) + `[${c.text}]` + result.substring(c.index);
+    }
+    
+    return result.trimEnd(); // Removes trailing whitespaces cleanly
+}
+
+// Expanded regex to catch more chord variations safely
+const chordRegex = /^[\sA-G#bmsusdimaugmajadd0-9\/\[\]\(\)\-\+]+$/i;
 
             for (let i = 0; i < lines.length; i++) {
                 let line = lines[i].replace(/\r/g, ''); 
