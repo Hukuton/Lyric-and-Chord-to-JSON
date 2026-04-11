@@ -160,6 +160,24 @@
             color: var(--text-main);
         }
 
+        .label-with-action {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .action-link {
+            color: var(--primary);
+            font-size: 0.75rem;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
         input, textarea {
             width: 100%;
             padding: 0.75rem 1rem;
@@ -275,8 +293,11 @@
                     <input type="text" id="artist" value="Martin J. Nystrom" placeholder="Michael W. Smith">
                 </div>
                 <div class="input-group">
-                    <label for="key">Key</label>
-                    <input type="text" id="key" value="" placeholder="Auto...">
+                    <label for="key" class="label-with-action">
+                        Key
+                        <a href="#" class="action-link" onclick="forceDetectKey(); return false;">Auto-detect</a>
+                    </label>
+                    <input type="text" id="key" value="" placeholder="e.g. C">
                 </div>
             </div>
 
@@ -285,14 +306,75 @@
                 <textarea id="inputLyrics" spellcheck="false">
 [Verse 1]
  
-C      G/B          Am       C/G
+D      A/C#         Bm       D/A
 As the deer panteth for the water
-       F            G     C   G/C
+       G            A     D   A/D
 So my soul longeth after Thee
-C    G/B           Am     C/G
+D    A/C#          Bm     D/A
 You alone are my heart's desire
-       F  Dm7  G7      C    G/B
+       G  Em7  A7      D    A/C#
 And I long to worship Thee.
+ 
+ 
+[Chorus]
+ 
+Bm  Bm/A           G     A/G  D/F#
+You alone are my strength my shield
+   Em   Em/D         Em/C#  F#
+To You alone may my spirit yield
+D    A/C#          Bm     D/A
+You alone are my heart's desire
+       G  Em7  A7      D    A/C#
+And I long to worship Thee
+ 
+ 
+[Verse 2]
+ 
+D      A/C#          Bm      D/A
+I love you more than gold or silver
+     G       A     D   A/D
+Only You can satisfy
+D    A/C#         Bm       D/A
+You alone are the real joy giver
+        G  Em7 A7   D    A/C#
+And the apple of my eye
+ 
+ 
+[Chorus]
+ 
+Bm  Bm/A           G     A/G  D/F#
+You alone are my strength my shield
+   Em   Em/D         Em/C#  F#
+To You alone may my spirit yield
+D    A/C#          Bm     D/A
+You alone are my heart's desire
+       G  Em7  A7      D    A/C#
+And I long to worship Thee
+ 
+ 
+[Verse 3]
+ 
+D         A/C#           Bm     D/A
+You're my friend and you are my brother
+     G          A     D   A/D   G/D
+Even though you are a king
+D      A/C#          Bm       D/A
+I love you more than any other
+        G    Em7  A7 D    A/C#
+So much more than anything
+ 
+ 
+[Chorus]
+ 
+Bm  Bm/A           G     A/G  D/F#
+You alone are my strength my shield
+   Em   Em/D         Em/C#  F#
+To You alone may my spirit yield
+D    A/C#          Bm     D/A
+You alone are my heart's desire
+       G  Em7  A7      D
+And I long to worship Thee
+
 </textarea>
             </div>
 
@@ -337,22 +419,66 @@ And I long to worship Thee.
             });
         }
 
-        // New function to detect the key automatically
+        // Smarter Key Detection based on Progression
         function autoDetectKey(rawText) {
             const lines = rawText.split('\n');
             const chordLineRegex = /^[\sA-G#bmsusdimaugmajadd0-9\/\[\]\(\)\-\+]+$/i;
+            let allChords = [];
             
+            // Extract all root chords from valid chord lines
             for (let line of lines) {
-                if (chordLineRegex.test(line) && line.trim().length > 0) {
-                    const firstChord = line.trim().split(/\s+/)[0];
-                    const match = firstChord.match(/^([A-G][#b]?m?)/i);
-                    if (match) {
-                        let key = match[1];
-                        return key.charAt(0).toUpperCase() + key.slice(1).toLowerCase();
+                let cleanLine = line.replace(/\r/g, '');
+                if (chordLineRegex.test(cleanLine) && cleanLine.trim().length > 0) {
+                    let parts = cleanLine.trim().split(/\s+/);
+                    for (let p of parts) {
+                        // Extract base chord (ignore /bass notes and complex extensions)
+                        let match = p.match(/^([A-G][#b]?m?)/i);
+                        if (match) {
+                            let root = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
+                            allChords.push(root);
+                        }
                     }
                 }
             }
-            return "Unknown"; 
+
+            if (allChords.length === 0) return "";
+
+            // Tally chord frequencies
+            let scores = {};
+            for (let c of allChords) {
+                scores[c] = (scores[c] || 0) + 1; // +1 point for every occurrence
+            }
+
+            // Weight the most important chords in a progression
+            let firstChord = allChords[0];
+            let lastChord = allChords[allChords.length - 1];
+
+            scores[firstChord] = (scores[firstChord] || 0) + 2; // Bonus for starting chord
+            scores[lastChord] = (scores[lastChord] || 0) + 3;   // Major bonus for ending chord
+
+            // Find the chord with the highest score
+            let detectedKey = firstChord;
+            let maxScore = 0;
+
+            for (let c in scores) {
+                if (scores[c] > maxScore) {
+                    maxScore = scores[c];
+                    detectedKey = c;
+                }
+            }
+
+            return detectedKey;
+        }
+
+        // Triggered manually by clicking "Auto-detect"
+        function forceDetectKey() {
+            const raw = document.getElementById('inputLyrics').value;
+            const key = autoDetectKey(raw);
+            if (key) {
+                document.getElementById('key').value = key;
+            } else {
+                alert("Could not detect key. Please ensure chords are written correctly.");
+            }
         }
 
         function convert() {
@@ -360,12 +486,11 @@ And I long to worship Thee.
             const artist = document.getElementById('artist').value || "Unknown Artist";
             const raw = document.getElementById('inputLyrics').value;
 
-            // Updated Key Logic
+            // Run auto-detect on generation ONLY if the field is empty
             let keyInput = document.getElementById('key');
             let key = keyInput.value.trim();
-            
             if (!key) {
-                key = autoDetectKey(raw);
+                key = autoDetectKey(raw) || "Unknown";
                 keyInput.value = key; 
             }
 
@@ -481,9 +606,7 @@ And I long to worship Thee.
             document.getElementById('outputJson').value = JSON.stringify(output, null, 4);
         }
 
-        window.onload = function() {
-            convert();
-        };
+        // Removed the window.onload auto-conversion so your manual inputs don't get overwritten on refresh
     </script>
 </body>
 </html>
