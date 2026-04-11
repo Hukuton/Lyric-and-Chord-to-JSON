@@ -37,8 +37,8 @@
             color: var(--text-main);
             line-height: 1.5;
             padding: 1rem 2rem;
-            height: 100vh; /* Lock body to exact screen height */
-            overflow: hidden; /* Prevent full-page scroll, let panels scroll */
+            height: 100vh;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
         }
@@ -79,11 +79,11 @@
 
         .app-container {
             width: 100%;
-            display: flex; /* Changed to flex for resizability */
+            display: flex;
             flex-direction: row;
             gap: 1.5rem;
             flex-grow: 1;
-            min-height: 0; /* CRITICAL: Allows flex children to shrink/scroll */
+            min-height: 0;
         }
 
         @media (max-width: 768px) {
@@ -105,21 +105,19 @@
             display: flex;
             flex-direction: column;
             gap: 1.25rem;
-            height: 100%; /* Fill container height */
+            height: 100%;
         }
 
-        /* RESIZABLE LEFT PANEL */
         .panel:first-child {
             width: 50%;
             min-width: 300px;
-            max-width: calc(100% - 300px); /* Leave room for right panel */
-            resize: horizontal; /* Enables dragging the right edge */
-            overflow: auto; /* Required for resize to work */
+            max-width: calc(100% - 300px);
+            resize: horizontal;
+            overflow: auto;
         }
 
-        /* DYNAMIC RIGHT PANEL */
         .panel:last-child {
-            flex: 1; /* Takes up all remaining space automatically */
+            flex: 1;
             min-width: 300px;
             overflow: hidden;
         }
@@ -146,12 +144,12 @@
 
         .input-group.grow {
             flex-grow: 1;
-            min-height: 0; /* Allows textarea to scroll instead of pushing container */
+            min-height: 0;
         }
 
         .metadata-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr 80px;
+            grid-template-columns: 1fr 1fr 100px;
             gap: 1rem;
             flex-shrink: 0;
         }
@@ -182,7 +180,7 @@
 
         textarea {
             flex-grow: 1;
-            resize: none; /* Disabled manual resize, the panel handles it now */
+            resize: none;
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.85rem;
             line-height: 1.6;
@@ -278,7 +276,7 @@
                 </div>
                 <div class="input-group">
                     <label for="key">Key</label>
-                    <input type="text" id="key" value="" placeholder="Auto-detecting...">
+                    <input type="text" id="key" value="" placeholder="Auto...">
                 </div>
             </div>
 
@@ -339,49 +337,52 @@ And I long to worship Thee.
             });
         }
 
+        // New function to detect the key automatically
         function autoDetectKey(rawText) {
-    const lines = rawText.split('\n');
-    const chordLineRegex = /^[\sA-G#bmsusdimaugmajadd0-9\/\[\]\(\)\-\+]+$/i;
-    
-    for (let line of lines) {
-        // Find the first line that is purely chords
-        if (chordLineRegex.test(line) && line.trim().length > 0) {
-            // Grab the very first chord string on this line
-            const firstChord = line.trim().split(/\s+/)[0];
+            const lines = rawText.split('\n');
+            const chordLineRegex = /^[\sA-G#bmsusdimaugmajadd0-9\/\[\]\(\)\-\+]+$/i;
             
-            // Extract just the root note and minor quality (e.g., "C/G" -> "C", "Am7" -> "Am")
-            const match = firstChord.match(/^([A-G][#b]?m?)/i);
-            if (match) {
-                let key = match[1];
-                // Format nicely (e.g., "c#m" -> "C#m")
-                return key.charAt(0).toUpperCase() + key.slice(1).toLowerCase();
+            for (let line of lines) {
+                if (chordLineRegex.test(line) && line.trim().length > 0) {
+                    const firstChord = line.trim().split(/\s+/)[0];
+                    const match = firstChord.match(/^([A-G][#b]?m?)/i);
+                    if (match) {
+                        let key = match[1];
+                        return key.charAt(0).toUpperCase() + key.slice(1).toLowerCase();
+                    }
+                }
             }
+            return "Unknown"; 
         }
-    }
-    return "Unknown"; // Fallback if no chords are found
-}
 
         function convert() {
-    const title = document.getElementById('title').value || "Unknown Title";
-    const artist = document.getElementById('artist').value || "Unknown Artist";
-    const raw = document.getElementById('inputLyrics').value;
+            const title = document.getElementById('title').value || "Unknown Title";
+            const artist = document.getElementById('artist').value || "Unknown Artist";
+            const raw = document.getElementById('inputLyrics').value;
 
-    // --- NEW KEY LOGIC ---
-    let keyInput = document.getElementById('key');
-    let key = keyInput.value.trim();
-    
-    // If the input is empty, auto-detect it and fill in the input box so the user sees it
-    if (!key) {
-        key = autoDetectKey(raw);
-        keyInput.value = key; 
-    }
-    // ---------------------
+            // Updated Key Logic
+            let keyInput = document.getElementById('key');
+            let key = keyInput.value.trim();
+            
+            if (!key) {
+                key = autoDetectKey(raw);
+                keyInput.value = key; 
+            }
 
-    const remote_id = `${title}-${artist}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    
-    // ... (the rest of your convert logic remains exactly the same)
+            const remote_id = `${title}-${artist}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
-            // Updated merge logic to fix standalone chord bug
+            const lines = raw.split('\n');
+            const blocks = [];
+            let currentType = 1; 
+            let currentBlock = [];
+
+            function saveCurrentBlock() {
+                if (currentBlock.length > 0) {
+                    blocks.push({ type: currentType, text: currentBlock.join('\n') });
+                    currentBlock = [];
+                }
+            }
+
             function mergeLines(chordLine, lyricLine) {
                 if (!lyricLine) lyricLine = "";
                 const chords = [];
